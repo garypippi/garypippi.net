@@ -1,3 +1,7 @@
 .li {
     font-size: 15px;
+
+    &::marker {
+        color: var(--fg-weak);
+    }
 }

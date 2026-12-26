@@ -1,11 +1,38 @@
 .h2 {
-    margin: 24px 0 8px;
+    margin: 40px 0 12px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--rule);
     font-size: 21px;
     font-weight: normal;
 }
 
-.h3 {
-    margin: 20px 0 6px;
-    font-size: 18px;
+.h3,
+.h4 {
     font-weight: normal;
+
+    &::before {
+        margin-right: 8px;
+        color: var(--fg-weak);
+        font-size: 0.7em;
+        vertical-align: 0.15em;
+    }
+}
+
+/* 記号は読み上げさせないよう代替テキストを空にする */
+.h3 {
+    margin: 28px 0 6px;
+    font-size: 18px;
+
+    &::before {
+        content: '■' / '';
+    }
+}
+
+.h4 {
+    margin: 24px 0 6px;
+    font-size: 16px;
+
+    &::before {
+        content: '□' / '';
+    }
 }

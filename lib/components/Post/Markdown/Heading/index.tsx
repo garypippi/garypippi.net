@@ -8,7 +8,7 @@ type Props = {
 
 const createTag = (depth: MdastHeading['depth']) => ({
     HeadingTag: `h${depth}` as const,
-    ...(depth !== 2 && depth !== 3
+    ...(depth !== 2 && depth !== 3 && depth !== 4
         ? {}
         : {
               className: styles[`h${depth}`],
