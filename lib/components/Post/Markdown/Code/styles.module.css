@@ -3,6 +3,8 @@
     padding: 10px;
     max-width: 100%;
     overflow-x: scroll;
+    font-size: 13px;
+    line-height: 1.55;
 }
 
 .code {
