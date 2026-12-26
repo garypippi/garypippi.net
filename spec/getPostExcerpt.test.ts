@@ -38,6 +38,10 @@ describe('getPostExcerpt', () => {
         expect(getPostExcerpt('[ラベル](https://example.com)')).toBe('ラベル')
     })
 
+    it('アラートのマーカーは拾わない', () => {
+        expect(getPostExcerpt('> [!NOTE]\n> 本文')).toBe('本文')
+    })
+
     it('200字を超えたら切って … を付ける', () => {
         const excerpt = getPostExcerpt('あ'.repeat(300))
 

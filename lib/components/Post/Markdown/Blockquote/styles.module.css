@@ -8,3 +8,51 @@
         padding: 2px 0 2px 6px;
     }
 }
+
+.alert {
+    position: relative;
+    margin: 22px 0 16px;
+    padding: 14px 14px 10px;
+    border: 1px solid var(--alert);
+
+    & p {
+        margin: 0;
+    }
+
+    & p + p {
+        margin-top: 10px;
+    }
+}
+
+.label {
+    /* 枠線の上に載せ、背景色で線を切る */
+    position: absolute;
+    top: 0;
+    left: 8px;
+    padding: 0 6px;
+    transform: translateY(-50%);
+    background: var(--bg);
+    color: var(--alert);
+    font-size: 0.85em;
+    line-height: 1;
+}
+
+.note {
+    --alert: #0969da;
+}
+
+.tip {
+    --alert: #1a7f37;
+}
+
+.important {
+    --alert: #8250df;
+}
+
+.warning {
+    --alert: #9a6700;
+}
+
+.caution {
+    --alert: #cf222e;
+}

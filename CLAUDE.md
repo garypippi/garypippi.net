@@ -62,6 +62,8 @@ tags = []
 
 `lib/components/Post/index.tsx` は `node.type` の再帰的な switch で `Post/Markdown/*` へディスパッチし、**未対応の型では例外を投げる** (握り潰さない)。**`strong` / `emphasis` は未対応なので、記事で `**太字**` を使うとビルドが落ちる**。記法を足すにはコンポーネントを作り、`Post/Markdown/index.ts` から再エクスポートし、`case` を追加する。`tableRow` / `tableCell` は switch を通らず `Table` が直接描く。
 
+引用の先頭行に `[!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]` (小文字可) を単独で書くとアラートになる。`lib/markAlerts.ts` が `getMdast` の後処理で `blockquote` の `data.alert` に種別を入れ、マーカーを本文から除く。ノード型は `blockquote` のまま。
+
 動画は**画像記法**で書く。`image` ノードの `url` が `.mp4` / `.webm` / `.mov` (大文字可) で終われば `<video>`、それ以外は `<img>` (`isVideoUrl`)。画像・動画の `url` には `IMAGE_PATH` / `VIDEO_PATH` が前置される — アセットは `public/` ではなく別ホストから配信される。
 
 `Text` は全文字列を **budoux** に通し、日本語の文節境界に `<wbr>` を入れる。`Code` はビルド時に highlight.js でハイライトする (言語指定なしは `bash`)。

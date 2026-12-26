@@ -78,6 +78,15 @@ describe('Post のブロック要素', () => {
         expect(renderMarkdown('> 引用\n')).toContain('<blockquote')
     })
 
+    it('アラートはマーカーの代わりにラベルを出す', () => {
+        const html = renderMarkdown('> [!note]\n> 本文\n')
+
+        expect(html).toContain('<blockquote class="alert note"')
+        expect(html).toContain('NOTE')
+        expect(html).toContain('本文')
+        expect(html).not.toContain('[!')
+    })
+
     it('インラインコードを code にする', () => {
         expect(renderMarkdown('`x`')).toContain('<code')
     })

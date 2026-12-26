@@ -7,8 +7,15 @@ type Props = {
 }
 
 export const Blockquote = ({ node }: Props) => {
+    const alert = node.data?.alert
+
     return (
-        <blockquote className={styles.blockquote}>
+        <blockquote
+            className={
+                alert ? `${styles.alert} ${styles[alert]}` : styles.blockquote
+            }
+        >
+            {alert && <div className={styles.label}>{alert.toUpperCase()}</div>}
             {node.children.map((node, key) => (
                 <Post key={key} node={node} />
             ))}
