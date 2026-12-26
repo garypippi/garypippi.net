@@ -1,5 +1,5 @@
 import { randomBytes } from 'crypto'
-import { readdirSync, readFileSync, statSync } from 'fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'fs'
 import { basename, join } from 'path'
 import { parse } from 'smol-toml'
 
@@ -46,11 +46,10 @@ export const createId = (): string => randomBytes(16).toString('hex')
 
 export const splitFrontMatter = (
     text: string,
-    path: string,
 ): { attr: Attr; body: string } => {
     const matched = frontMatterRegExp.exec(text)
     if (matched?.length !== 3) {
-        throw new Error(`フロントマターを分割できない: ${path}`)
+        throw new Error('フロントマターを分割できない')
     }
     return { attr: parse(matched[1]) as Attr, body: matched[2] }
 }
@@ -110,8 +109,20 @@ const walk = (dir: string): string[] => {
 }
 
 const read = (path: string, draft: boolean): Entry => {
-    const { attr, body } = splitFrontMatter(readFileSync(path, 'utf8'), path)
-    return { id: basename(path).replace(/\.md$/, ''), path, attr, body, draft }
+    const text = readFileSync(path, 'utf8')
+    try {
+        const { attr, body } = splitFrontMatter(text)
+        const id = basename(path).replace(/\.md$/, '')
+        return { id, path, attr, body, draft }
+    } catch (e) {
+        // smol-toml の例外にはどのファイルかが入っていない
+        const message = e instanceof Error ? e.message : String(e)
+        throw new Error(`${path}: ${message}`, { cause: e })
+    }
+}
+
+const warnBroken = (error: Error) => {
+    process.stderr.write(`読めないドラフトを飛ばす: ${error.message}\n`)
 }
 
 /**
@@ -125,14 +136,29 @@ export const readPosts = (blog: string): Entry[] =>
         .reverse()
         .map(path => read(path, false))
 
-export const readDrafts = (blog: string): Entry[] => {
+/**
+ * ドラフトをファイル名順に返す。
+ *
+ * 読めないドラフトは `onBroken` に知らせて飛ばす。書きかけの1本のせいで
+ * 残りまで見えなくならないようにするため。
+ */
+export const readDrafts = (
+    blog: string,
+    onBroken: (error: Error) => void = warnBroken,
+): Entry[] => {
     const dir = join(blog, DRAFTS_DIR)
-    try {
-        return readdirSync(dir)
-            .filter(name => name.endsWith('.md'))
-            .sort()
-            .map(name => read(join(dir, name), true))
-    } catch {
+    if (!existsSync(dir)) {
         return []
     }
+    return readdirSync(dir)
+        .filter(name => name.endsWith('.md'))
+        .sort()
+        .flatMap(name => {
+            try {
+                return [read(join(dir, name), true)]
+            } catch (e) {
+                onBroken(e as Error)
+                return []
+            }
+        })
 }

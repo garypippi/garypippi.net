@@ -1,7 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { parse } from 'smol-toml'
-import { formatDate, serialize, splitFrontMatter } from '../dist/blog.mjs'
+import {
+    formatDate,
+    readDrafts,
+    serialize,
+    splitFrontMatter,
+} from '../dist/blog.mjs'
 
 /**
  * CLI のテストは jest ではなく node:test で回す。
@@ -31,7 +39,7 @@ test('日付を持つ記事を書き戻しても date 行が変わらない', ()
         '',
     ].join('\n')
 
-    const { attr, body } = splitFrontMatter(original, 'test.md')
+    const { attr, body } = splitFrontMatter(original)
 
     assert.equal(serialize(attr, body), original)
 })
@@ -39,7 +47,6 @@ test('日付を持つ記事を書き戻しても date 行が変わらない', ()
 test('本文を加工しない (先頭の空行を保つ)', () => {
     const { attr, body } = splitFrontMatter(
         '+++\ntitle = ""\ntags = []\n+++\n\n本文\n',
-        'test.md',
     )
 
     assert.equal(serialize(attr, body), '+++\ntitle = ""\ntags = []\n+++\n\n本文\n')
@@ -58,5 +65,35 @@ test('引用符とバックスラッシュをエスケープする', () => {
 
     assert.match(text, /title = "a\\"b\\\\c"/)
     // 生成したものを読み直せる (壊れた TOML を書いていない)
-    assert.equal(splitFrontMatter(text, 'test.md').attr.title, 'a"b\\c')
+    assert.equal(splitFrontMatter(text).attr.title, 'a"b\\c')
+})
+
+test('読めないドラフトだけを飛ばし、残りは返す', t => {
+    const blog = mkdtempSync(join(tmpdir(), 'blog-'))
+    t.after(() => rmSync(blog, { recursive: true }))
+    mkdirSync(join(blog, '.drafts'))
+    const write = (name, text) =>
+        writeFileSync(join(blog, '.drafts', name), text)
+    write('a.md', 'フロントマターなし\n')
+    write('b.md', '+++\ntitle = \n+++\n\n本文\n')
+    write('c.md', '+++\ntitle = "c"\ntags = []\n+++\n\n本文\n')
+
+    const broken = []
+    const drafts = readDrafts(blog, e => broken.push(e.message))
+
+    assert.deepEqual(
+        drafts.map(draft => draft.id),
+        ['c'],
+    )
+    // どのファイルが壊れているか分かる
+    assert.equal(broken.length, 2)
+    assert.ok(broken[0].startsWith(join(blog, '.drafts', 'a.md')))
+    assert.ok(broken[1].startsWith(join(blog, '.drafts', 'b.md')))
+})
+
+test('ドラフトの置き場所が無ければ空を返す', t => {
+    const blog = mkdtempSync(join(tmpdir(), 'blog-'))
+    t.after(() => rmSync(blog, { recursive: true }))
+
+    assert.deepEqual(readDrafts(blog), [])
 })

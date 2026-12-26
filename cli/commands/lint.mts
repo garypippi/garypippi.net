@@ -130,10 +130,15 @@ export const lintCommand = defineCommand({
         } else if (!existsSync(assets)) {
             throw new Error(`ASSETS_PATH が存在しない: ${assets}`)
         }
-        const entries = [...readDrafts(blog), ...readPosts(blog)]
 
         let errors = 0
         let warnings = 0
+
+        const drafts = readDrafts(blog, error => {
+            errors++
+            process.stdout.write(`error: ${error.message}\n`)
+        })
+        const entries = [...drafts, ...readPosts(blog)]
 
         for (const entry of entries) {
             const problems = [
