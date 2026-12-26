@@ -78,6 +78,12 @@ tags = []
 
 記事の日付は JST 前提だが、`date-fns` の `format` は**実行環境のローカルタイムゾーン**で描画する。`Header` の表示時刻と月別集計が両方これに依存するため、UTC のマシンで組むと9時間ずれる。CI は build ジョブに `TZ: Asia/Tokyo` を置いて揃えている。JST 以外の環境で作業するときは同じ指定が要る。
 
+## ドラフトのプレビュー (開発サーバー専用)
+
+`npm run dev` で `/drafts` (一覧) と `/drafts/<slug>` が開ける。中身は `BLOG_PATH/.drafts/*.md` で、データ層は `lib/getDrafts.ts`。ルートは `page.dev.tsx` で、`next.config.ts` が `PHASE_DEVELOPMENT_SERVER` のときだけ `pageExtensions` に `dev.tsx` を足す — **本番ビルドではルートごと存在しないので `out/` に出ない**。通常の `page.tsx` にしないこと。ドラフトには `date` が無いので `Header` は `date` 省略時に `DRAFT` と出す。未対応ノードは本番と同じく例外になるので、ビルドが通るかの確認も兼ねる。
+
+**エージェントが `next dev` を起動すると、Next が CLAUDE.md に `nextjs-agent-rules` ブロックを書き足す**。コミットせず `git checkout CLAUDE.md` で戻す。
+
 ## 静的エクスポートの落とし穴
 
 `app/sitemap.ts` / `app/robots.ts` / `app/feed.xml/route.ts` には **`export const dynamic = 'force-static'` が必須**。外すと `Failed to collect page data` で落ちる。
